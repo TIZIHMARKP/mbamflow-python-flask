@@ -1,0 +1,38 @@
+
+import os
+from datetime import timedelta
+from dotenv import load_dotenv
+
+
+load_dotenv()
+
+class BaseConfig:
+    SECRET_KEY = os.getenv("SECRET_KEY")
+    JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
+    JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=30)
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
+    
+    FX_API_URL = os.getenv("FX_API_URL")
+    FX_API_KEY = os.getenv("FX_API_KEY")
+    FX_CACHE_SECONDS = int(os.getenv("FX_CACHE_SECONDS", 300))
+    WELCOME_BONUS_MINOR = int(os.getenv("WELCOME_BONUS_MINOR", 100000))
+
+    if not SQLALCHEMY_DATABASE_URI:
+        raise RuntimeError(
+            "DATABASE_URL not set"
+        )
+
+
+class DevelopmentConfig(BaseConfig):
+    DEBUG = True
+
+class ProductionConfig(BaseConfig):
+    DEBUG = False
+
+config_by_name = {
+    "development": DevelopmentConfig,
+    "production": ProductionConfig,
+}
+
