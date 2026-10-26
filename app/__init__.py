@@ -16,6 +16,9 @@ def create_app(env_name: str='development') -> Flask:
     from app.routes.health_routes import health_bp
     app.register_blueprint(health_bp)
 
-    # todo: models reg
+    from app.models.user import User
+    from app.models.account import Account
+    from app.models.card import Card
+    from app.models.transaction import Transaction
 
     return app
