@@ -2,6 +2,7 @@
 from flask import Flask, jsonify
 from app.config import config_by_name
 from app.extensions import db, migrate, jwt
+from app.routes.auth_routes import auth_bp
 
 
 def create_app(env_name: str='development') -> Flask:
@@ -15,10 +16,8 @@ def create_app(env_name: str='development') -> Flask:
     # blueprints reg
     from app.routes.health_routes import health_bp
     app.register_blueprint(health_bp)
+    app.register_blueprint(auth_bp)
 
-    from app.models.user import User
-    from app.models.account import Account
-    from app.models.card import Card
-    from app.models.transaction import Transaction
+    from app import models
 
     return app
