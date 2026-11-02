@@ -63,5 +63,7 @@ def login():
             "message": str(e)
         }), e.status_code
 
-
+# === TODO =======
+#  Logout
+# Email verification
 
