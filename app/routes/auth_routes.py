@@ -1,0 +1,67 @@
+
+from flask import Blueprint, request, jsonify
+from marshmallow import ValidationError
+
+from app.schemas.auth_schema import RegisterSchema, LoginSchema
+from app.services import auth_service
+from app.errors import AppError
+
+auth_bp = Blueprint('auth', __name__, url_prefix = '/api/v1/auth')
+
+@auth_bp.post('/register')
+def register():
+
+    json_data = request.get_json() or {}
+    schema = RegisterSchema()
+
+    try:
+        data = schema.load(json_data)
+    except ValidationError as err:
+        return jsonify({
+            "error": "validation_error", 
+            "details": err.messages
+        }), 400
+
+    try:
+        new_user = auth_service.register_user(data)
+        return jsonify({
+            "message": "Success creating user",
+            "uid": new_user.uid,
+            "tag": new_user.tag
+        }), 201
+
+    except AppError as e:
+        return jsonify({
+            "error": e.code, 
+            "message": str(e)
+        }), e.status_code
+
+@auth_bp.post('/login')
+def login():
+    json_data = request.get_json() or {}
+
+    schema = LoginSchema()
+    try:
+        data = schema.load(json_data)
+    except ValidationError as err:
+        return jsonify({
+            "error": "validation_error",
+            "details": err.messages
+        }), 400
+
+    try: 
+        user, token = auth_service.login_user(data['email'], data['password'])
+        return jsonify({
+            "message": "Login successful",
+            "access_token": token,
+            "uid": user.uid
+        }), 200
+
+    except AppError as e:
+        return jsonify({
+            "error": e.code, 
+            "message": str(e)
+        }), e.status_code
+
+
+
