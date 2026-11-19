@@ -20,4 +20,10 @@ class NotFoundError(AppError):
     status_code = 404
     code = "not_found"
 
-    
+class ExternalServiceError(AppError):
+    status_code = 502
+    code = "external_service_error"
+
+class InsufficientFundsError(AppError):
+    status_code = 400
+    code = "insufficient_funds"

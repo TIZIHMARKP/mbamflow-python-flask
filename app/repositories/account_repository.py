@@ -45,7 +45,21 @@ def create_account(owner_uid, currency, account_name, account_number, label = No
     )
 
     db.session.add(new_account)
-    db.session.flush() # sendx the INSERT to the db, so we get the UID, but doesnot commit yet to the db
+    db.session.flush() # sendx the INSERT to the db, so we get the UID, no commit yet
 
     return new_account
 
+
+def get_accounts_for_transfer(account_ids: list):
+
+    sorted_ids = sorted(account_ids)
+
+    accounts = Account.query.filter(
+        Account.uid.in_(sorted_ids)
+    ).order_by(
+        Account.uid
+    ).with_for_update().all()
+
+    return {acc.uid: acc for acc in accounts}
+
+ 
