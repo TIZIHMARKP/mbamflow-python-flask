@@ -35,10 +35,26 @@ def execute_transfer(user_uid: str, recipient_account_number: str, from_currency
     if sender_account.uid == receiver_account.uid:
         raise AppError("you cannot transfer to the same account")
 
-    if sender_account.balance_minor < amount_minor:
-        raise InsufficientFundsError("insufficient account balance")
+    if sender_account.owner_uid == receiver_account.owner_uid:
+        raise AppError('you cannot transfer to your own account, please use the currency conversion endpoint')
+
+    fee_percentage = Decimal('0.01')
+    fee_minor = int((Decimal(amount_minor) * fee_percentage).quantize(
+            Decimal('1'), 
+            rounding = ROUND_HALF_UP
+        )
+    )
+
+    if fee_minor < 1:
+        fee_minor = 1  # miniumum fee of 1 cent
+
+    total_required = amount_minor + fee_minor
 
 
+    if sender_account.balance_minor < total_required:
+        raise InsufficientFundsError("insufficient account balance, ensure to have more than the amount to send in your wallet account")
+
+    
     # exchange rate calculation
     rate = fx_client.get_rate(sender_account.currency, receiver_account.currency)
 
@@ -51,7 +67,7 @@ def execute_transfer(user_uid: str, recipient_account_number: str, from_currency
 
     try:
         # sender & receiver update balances 
-        sender_account.balance_minor -= amount_minor
+        sender_account.balance_minor -= total_required
         receiver_account.balance_minor += target_amount
 
         # rransaction record
@@ -59,13 +75,16 @@ def execute_transfer(user_uid: str, recipient_account_number: str, from_currency
             owner_uid = user_uid, # person who initiated the transfer
             type = "TRANSFER",
             status = "COMPLETED",
+
             from_account_uid = sender_account.uid,
             to_account_uid = receiver_account.uid,
             source_amount_minor = amount_minor,
             source_currency = sender_account.currency,
             target_amount_minor = target_amount,
             target_currency = receiver_account.currency,
+
             exchange_rate = rate,
+            fee_minor = fee_minor,
             idempotency_key = idempotency_key,
             description = f'Transfer to {receiver_account.account_name}'
         )

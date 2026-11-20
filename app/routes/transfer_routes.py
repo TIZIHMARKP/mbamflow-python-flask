@@ -58,6 +58,7 @@ def create_transfer():
             "target_currency": tx.target_currency,
 
             "exchange_rate": float(tx.exchange_rate),
+            "fee": tx.fee_minor / 100,
             "status": tx.status
         }), 201
 
