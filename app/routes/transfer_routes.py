@@ -5,6 +5,7 @@ from marshmallow import ValidationError
 
 from app.schemas.transfer_schema import TransferRequestSchema
 from app.services import transfer_service
+from app.models.account import Account
 from app.errors import AppError
 
 transfers_bp = Blueprint("transfers", __name__, url_prefix = '/api/v1/transfers')
@@ -47,19 +48,34 @@ def create_transfer():
 
             idempotency_key = idempotency_key
         )
+
+        sender_account = Account.query.get(tx.from_account_uid)
         
         return jsonify({
             "message": "successful transfer",
-            "transaction_id": tx.uid,
+            "receipt": {
+                "transaction_id": tx.uid,
+                "type": tx.type,
+                "status": tx.status,
+                "created_at": tx.created_at.isoformat() if tx.created_at else None,
 
-            "source_amount": tx.source_amount_minor / 100,
-            "source_currency": tx.source_currency,
-            "target_amount": tx.target_amount_minor / 100,
-            "target_currency": tx.target_currency,
+                "source": {
+                    "amount": tx.source_amount_minor / 100,
+                    "currency": tx.source_currency,
+                    "new_balance": sender_account.balance_minor / 100,
+                },
 
-            "exchange_rate": float(tx.exchange_rate),
-            "fee": tx.fee_minor / 100,
-            "status": tx.status
+                "target":{
+                    "amount": tx.target_amount_minor / 100,
+                    "currency": tx.target_currency,
+                    "reciever_account": data['recipient_account_number']
+                },
+
+                "txfee": tx.fee_minor / 100,
+                "exchange_rate": float(tx.exchange_rate),
+                "description": tx.description
+
+            }
         }), 201
 
     except AppError as e:
