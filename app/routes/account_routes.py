@@ -10,7 +10,7 @@ from app.repositories import account_repository
 from app.errors import AppError
 from app.utils.currency_data import get_currency_info
 
-accounts_bp = Blueprint("accounts", __name__, url_prefix="/api/v1/accounts")
+accounts_bp = Blueprint("accounts", __name__, url_prefix = "/api/v1/accounts")
 
 @accounts_bp.post("/")
 @jwt_required()
