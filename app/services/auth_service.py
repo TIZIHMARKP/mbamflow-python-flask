@@ -22,7 +22,10 @@ def register_user(data: dict):
         lastname = data['lastname'],
         email = data['email'],
         password_hash = hashed_pw,
-        tag = tag
+        tag = tag,
+        tel = data.get('tel'),
+        gender = data.get('gender'),
+        dob = data.get('dob')
     )
 
     return new_user
@@ -35,7 +38,7 @@ def login_user(email: str, password: str):
         raise AppError("Invalid email or password", status_code = 401)
 
     if not check_password(password, user.password_hash):
-        raise AppError('Invalid email or password', status_code = 401)  # Security practice: 'Invalid email or password' everywhere
+        raise AppError('Invalid email or password', status_code = 401)  # security practice: 'invalid email or password' everywhere
 
     access_token = create_access_token(identity = user.uid)
 

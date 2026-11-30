@@ -25,9 +25,17 @@ def register():
     try:
         new_user = auth_service.register_user(data)
         return jsonify({
-            "message": "Success creating user",
-            "uid": new_user.uid,
-            "tag": new_user.tag
+            "message": "Success registering user",
+            "user": {
+                "uid": new_user.uid,
+                "firstname": new_user.firstname,
+                "lastname": new_user.lastname,
+                "email": new_user.email,
+                "tag": new_user.tag,
+                "tel": new_user.tel,
+                "gender": new_user.gender,
+                "dob": new_user.dob.isoformat() if new_user.dob else None
+            }
         }), 201
 
     except AppError as e:

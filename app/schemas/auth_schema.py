@@ -6,7 +6,7 @@ class RegisterSchema(Schema):
     email = fields.Email(required = True)
     password = fields.String(required = True, validate = validate.Length(min = 6))
 
-    # optional feilds
+    # optional feilds for user profile in json format
     gender = fields.String(required = False, allow_none = True)
     dob = fields.Date(required = False, allow_none = True)
     tel = fields.String(required = False, allow_none = True)
