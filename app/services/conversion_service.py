@@ -3,7 +3,8 @@ from decimal import Decimal, ROUND_HALF_UP
 
 from app.extensions import db
 from app.models.transaction import Transaction
-from app.models.account import Account
+# from app.models.account import Account
+from app.repositories import account_repository
 from app.clients.exchange_rate_client import fx_client
 from app.errors import AppError, InsufficientFundsError, NotFoundError
 
@@ -24,18 +25,12 @@ def convert_currency(user_uid: str, from_currency: str, to_currency: str, amount
         raise AppError("you can't convert to the same currency")
 
 
-    sender_account = Account.query.filter_by(
-        owner_uid = user_uid, 
-        currency = from_currency
-    ).first()
+    sender_account = account_repository.get_by_user_and_currency(user_uid, from_currency)
 
     if not sender_account:
         raise NotFoundError(f"you don't have a {from_currency} account")
 
-    receiver_account = Account.query.filter_by(
-        owner_uid = user_uid, 
-        currency = to_currency
-    ).first()
+    receiver_account = account_repository.get_by_user_and_currency(user_uid, to_currency)
 
     if not receiver_account:
         raise NotFoundError(f"you do not have a {to_currency} account, pls create one first")

@@ -62,4 +62,17 @@ def get_accounts_for_transfer(account_ids: list):
 
     return {acc.uid: acc for acc in accounts}
 
- 
+
+def get_by_user_and_currency(user_uid: str, currency: str):
+
+    return Account.query.filter_by(
+        owner_uid = user_uid,
+        currency = currency
+    ).first()
+
+def get_by_account_number(account_number: str):
+
+    return Account.query.filter_by(
+        account_number = account_number
+    ).first()
+
