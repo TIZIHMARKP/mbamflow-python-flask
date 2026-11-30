@@ -19,6 +19,8 @@ class BaseConfig:
     FX_CACHE_SECONDS = int(os.getenv("FX_CACHE_SECONDS", 300))
     WELCOME_BONUS_MINOR = int(os.getenv("WELCOME_BONUS_MINOR", 100000))
 
+    SUPPORTED_CURRENCIES = ["USD", "EUR", "GBP", "XAF", "NGN", "INR",]
+
     if not SQLALCHEMY_DATABASE_URI:
         raise RuntimeError(
             "DATABASE_URL not set"

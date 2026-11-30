@@ -38,7 +38,8 @@ class ExchangeRateClient:
             response.raise_for_status()
             data = response.json()
 
-            rate = Decimal(str(data["data"][target]["value"]))
+            rate_as_text = data["data"][target]["value"]
+            rate = Decimal(rate_as_text)
 
             self.cache[cache_key] = {
                 "rate": rate, 
@@ -76,7 +77,7 @@ class ExchangeRateClient:
             response.raise_for_status()
             data = response.json()
 
-            supported_currencies = ["USD", "EUR", "GBP", "XAF", "NGN", "INR",]
+            supported_currencies = current_app.config["SUPPORTED_CURRENCIES"]
             
             rates_dict = {}
             for currency in supported_currencies:
