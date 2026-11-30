@@ -3,8 +3,9 @@ from decimal import Decimal, ROUND_HALF_UP
 
 from app.extensions import db
 from app.models.transaction import Transaction
-from app.models.account import Account
+# from app.models.account import Account
 from app.repositories import account_repository
+
 from app.clients.exchange_rate_client import fx_client
 from app.errors import AppError, InsufficientFundsError, NotFoundError
 
@@ -17,26 +18,27 @@ def execute_transfer(user_uid: str, recipient_account_number: str, from_currency
     if amount_minor <= 0:
         raise AppError("your account balance must be greater than zero")
     
-    sender_account = Account.query.filter_by(
-        owner_uid = user_uid, 
-        currency = from_currency
-    ).first()
+    sender_account = account_repository.get_by_user_and_currency(user_uid, from_currency)
 
     if not sender_account:
         raise NotFoundError(f'you do not have a {from_currency} account to send from')
 
-    receiver_account = Account.query.filter_by(
-        account_number = recipient_account_number
-    ).first()
+    receiver_account = account_repository.get_by_account_number(recipient_account_number)
 
     if not receiver_account:
-        raise NotFoundError("recipient account not found")
+        raise NotFoundError(f'recipient account not found')
 
     if sender_account.uid == receiver_account.uid:
         raise AppError("you cannot transfer to the same account")
 
     if sender_account.owner_uid == receiver_account.owner_uid:
         raise AppError('you cannot transfer to your own account, please use the currency conversion endpoint')
+
+    if not receiver_account:
+        raise NotFoundError("recipient account not found")
+
+    if sender_account.uid == receiver_account.uid:
+        raise AppError("you cannot transfer to the same account")
 
     fee_percentage = Decimal('0.01')
     fee_minor = int((Decimal(amount_minor) * fee_percentage).quantize(

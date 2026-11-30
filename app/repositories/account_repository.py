@@ -76,3 +76,13 @@ def get_by_account_number(account_number: str):
         account_number = account_number
     ).first()
 
+def get_accounts_for_transfer(uids: list):
+
+    accounts = Account.query.filter(Account.uid.in_(uids)).all()    # acounts with uids in the list
+
+    accounts_by_uid = {}
+    for acc in accounts:
+        accounts_by_uid[acc.uid] = acc
+
+    return accounts_by_uid
+
