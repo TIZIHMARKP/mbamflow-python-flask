@@ -24,4 +24,9 @@ def generate_tag(firstname: str) -> str:
     return f"{firstname.lower()}_{random_numbers}" # tag like: tizih_2371
 
 
+def hash_string(text: str) -> str:
 
+    return bcrypt.hashpw(
+        text.encode('utf-8'),
+        bcrypt.gensalt()
+    ).decode('utf-8')
