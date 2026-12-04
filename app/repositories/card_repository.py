@@ -8,7 +8,7 @@ def get_card_by_user(user_uid: str):
         owner_uid = user_uid
     ).first()
 
-def create_card(user_uid, funding_account_uid, card_holder, last4, number_fingerprint, pin_hash, cvv_hash, balance_minor, expires_at):
+def create_card(user_uid, funding_account_uid, card_holder, last4, encrypted_card_number, pin_hash, encrypted_cvv, balance_minor, expires_at):
 
     new_card = Card(
         owner_uid = user_uid,
@@ -16,9 +16,9 @@ def create_card(user_uid, funding_account_uid, card_holder, last4, number_finger
         card_holder = card_holder,
 
         last4 = last4,
-        number_fingerprint = number_fingerprint,
+        encrypted_card_number = encrypted_card_number,
         pin_hash = pin_hash,
-        cvv_hash = cvv_hash,
+        encrypted_cvv = encrypted_cvv,
         
         balance_minor = balance_minor,
         expires_at = expires_at
