@@ -3,6 +3,8 @@ import base64
 from cryptography.fernet import Fernet
 from flask import current_app
 
+# handling AES 256 encryption and decryption
+
 def get_cipher():
 
     key_string = current_app.config['CARD_ENCRYPTION_KEY']
@@ -15,7 +17,7 @@ def get_cipher():
 
 def encrypt_text(text: str) -> str:
 
-    cipher = get_cipher
+    cipher = get_cipher()
     encrypted_bytes = cipher.encrypt(text.encode())   # encrypted card details to store in DB
 
     return encrypted_bytes.decode('utf-8')
