@@ -4,6 +4,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from app.services import card_service
 from app.repositories import card_repository
+from app.utils.encryption import decrypt_text
 from app.errors import AppError
 
 card_bp = Blueprint("card", __name__, url_prefix = '/api/v1/card')
@@ -34,14 +35,14 @@ def create_card():
         card, raw_card_number, raw_cvv = card_service.create_card(user_uid, amount_minor)
         
         return jsonify({
-            "message": "Card created successfully",
+            "message": "Success creating card",
             "card_details": {
                 "card_number": raw_card_number,
                 "cvv": raw_cvv,
                 "expiry": card.expires_at.strftime("%m/%y"),
                 "last4": card.last4,
                 "balance": card.balance_minor / 100,
-                "note": "Please save these details, it will not be shown again"
+                # "note": ""
             }
         }), 201
 
@@ -69,3 +70,29 @@ def get_card():
         "expiry": card.expires_at.strftime("%m/%y"),
         "balance": card.balance_minor / 100
     }), 200
+
+
+@card_bp.get('/details')
+@jwt_required()
+def reveal_card_details():
+    user_uid = get_jwt_identity()
+    card = card_repository.get_card_by_user(user_uid)
+    
+    if not card:
+        return jsonify({
+            "error": "not_found", 
+            "message": "you do not have a card"
+        }), 404
+
+    
+    full_card_number = decrypt_text(card.encrypted_card_number)
+    cvv = decrypt_text(card.encrypted_cvv)
+
+    return jsonify({
+        "card_holder": card.card_holder,
+        "card_number": full_card_number,
+        "cvv": cvv,
+        "expiry": card.expires_at.strftime("%m/%y"),
+        "balance": card.balance_minor / 100
+    }), 200
+
