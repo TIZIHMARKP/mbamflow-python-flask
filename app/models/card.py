@@ -11,9 +11,11 @@ class Card(db.Model):
 
     card_holder = db.Column(db.String(100), nullable = False)
     last4 = db.Column(db.String(4), nullable = False)
-    number_fingerprint = db.Column(db.String(255), nullable = False)  # hash of full number
+    # number_fingerprint = db.Column(db.String(255), nullable = False)  # hash of full number
+    encrypted_card_number = db.Column(db.String(255), nullable = False) 
+    encrypted_cvv = db.Column(db.String(255), nullable = False)
+
     pin_hash = db.Column(db.String(255), nullable = False)            # bcrypt hash
-    cvv_hash = db.Column(db.String(255), nullable = False)
 
     balance_minor = db.Column(db.BigInteger, nullable = False, default = 0)
     billing_address = db.Column(db.String(255))
