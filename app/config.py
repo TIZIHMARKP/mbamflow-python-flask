@@ -21,6 +21,8 @@ class BaseConfig:
 
     SUPPORTED_CURRENCIES = ["USD", "EUR", "GBP", "XAF", "NGN", "INR",]
 
+    CARD_ENCRYPTION_KEY = os.getenv("CARD_ENCRYPTION_KEY", "")
+
     if not SQLALCHEMY_DATABASE_URI:
         raise RuntimeError(
             "DATABASE_URL not set"
