@@ -18,7 +18,7 @@ def generate_cvv():
 
     return f'{random.randint(100, 999)}'
 
-def generate_expirty_date():
+def generate_expiry_date():
 
     now = datetime.utcnow()
     expiry = now + timedelta(days = 3 * 365)
