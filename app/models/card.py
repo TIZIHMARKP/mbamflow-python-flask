@@ -6,7 +6,7 @@ class Card(db.Model):
     __tablename__ = 'cards'
 
     uid = db.Column(db.String(36), primary_key = True, default = gen_uuid)
-    owner_uid = db.Column(db.String(36), db.ForeignKey("users.uid"), unique = True, nullable = False)
+    owner_uid = db.Column(db.String(36), db.ForeignKey("users.uid"), nullable = False)  # user can have more than one card if only they delete the first card and create another card again, no more unique = True
     funding_account_uid = db.Column(db.String(36), db.ForeignKey("accounts.uid"), nullable = False)
 
     card_holder = db.Column(db.String(100), nullable = False)
@@ -23,6 +23,8 @@ class Card(db.Model):
     issued_at = db.Column(db.DateTime(timezone = True), default = utc_now)
     expires_at = db.Column(db.DateTime, nullable = False)
     updated_at = db.Column(db.DateTime(timezone = True), default = utc_now, onupdate = utc_now)
+
+    is_active = db.Column(db.Boolean, default = True, nullable = False)
 
     owner = db.relationship('User', back_populates = "card")
     funding_account = db.relationship('Account')
