@@ -88,7 +88,7 @@ def create_card(user_uid, amount_minor, pin):
         raise
 
 
-def credit_card(user_uid, amount_minor):
+def credit_card(user_uid, amount_minor, idempotency_key):
 
     card = card_repository.get_card_by_user(user_uid)
     if not card:
@@ -100,6 +100,14 @@ def credit_card(user_uid, amount_minor):
 
     if usd_account.balance_minor < amount_minor:
         raise InsufficientFundsError("insufficient USD balance")
+
+    existing_tx = Transaction.query.filter_by(
+        idempotency_key = idempotency_key
+    ).first()
+
+    if existing_tx:
+        card = card_repository.get_card_by_user(user_uid)
+        return card, existing_tx
 
     try:
         usd_account.balance_minor -= amount_minor # adding to card and deducting from USD wallet
@@ -115,6 +123,7 @@ def credit_card(user_uid, amount_minor):
             source_currency = "USD",
 
             card_uid = card.uid,
+            idempotency_key = idempotency_key,
             description = "card top up from USD wallet"
         )
 
