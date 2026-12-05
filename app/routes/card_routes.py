@@ -160,6 +160,13 @@ def credit_card():
 @jwt_required()
 def debit_card():
     user_uid = get_jwt_identity()
+
+    idempotency_key = request.headers.get("Idempotency-key")
+    if not idempotency_key:
+        return jsonify({
+            "error": "bad_request",
+            "message": "idempotency key header is required"
+        }), 400
     
     schema = CardDebitSchema()
     try:
@@ -177,7 +184,8 @@ def debit_card():
         card, tx = card_service.debit_card(
             user_uid = user_uid, 
             amount_minor = data['amount_minor'],
-            raw_pin = data['pin']
+            raw_pin = data['pin'],
+            idempotency_key = idempotency_key
         )
         
         return jsonify({

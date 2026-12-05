@@ -137,7 +137,7 @@ def credit_card(user_uid, amount_minor, idempotency_key):
         raise
 
 
-def debit_card(user_uid, amount_minor, raw_pin):
+def debit_card(user_uid, amount_minor, raw_pin, idempotency_key):
 
     card = card_repository.get_card_by_user(user_uid)
     if not card:
@@ -152,6 +152,14 @@ def debit_card(user_uid, amount_minor, raw_pin):
     if card.balance_minor < amount_minor:
         raise InsufficientFundsError("insufficient card balance")
 
+    existing_tx = Transaction.query.filter_by(
+        idempotency_key = idempotency_key
+    ).first()
+
+    if existing_tx:
+        card = card_repository.get_card_by_user(user_uid)
+        return card, existing_tx
+
     try:
         card.balance_minor -= amount_minor
 
@@ -164,6 +172,7 @@ def debit_card(user_uid, amount_minor, raw_pin):
             source_amount_minor = amount_minor,
             source_currency = "USD", 
 
+            idempotency_key = idempotency_key,
             description = "card payment"
         )
         db.session.add(tx)
