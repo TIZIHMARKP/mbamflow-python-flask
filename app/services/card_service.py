@@ -160,20 +160,26 @@ def debit_card(user_uid, amount_minor, raw_pin, idempotency_key):
         card = card_repository.get_card_by_user(user_uid)
         return card, existing_tx
 
+    usd_account = account_repository.get_by_user_and_currency(user_uid, 'USD')
+    if not usd_account:    # would not work coz user must 1st hv a USD account to create a card. Just for safety check
+        raise NotFoundError('you must hv a USD account')
+
     try:
         card.balance_minor -= amount_minor
+        usd_account.balance_minor += amount_minor    # sendx back the money to the user USD wallet
 
         tx = Transaction(
             owner_uid = user_uid,
             type = "CARD DEBIT",
             status = "COMPLETED",
+            to_account_uid = usd_account.uid,
 
             card_uid = card.uid,
             source_amount_minor = amount_minor,
             source_currency = "USD", 
 
             idempotency_key = idempotency_key,
-            description = "card payment"
+            description = "card payment (sent to USD wallet)"
         )
         db.session.add(tx)
         db.session.commit()
