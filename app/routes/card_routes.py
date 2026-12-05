@@ -3,7 +3,7 @@ from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from marshmallow import ValidationError
 
-from app.schemas.card_scehma import CreateCardSchema
+from app.schemas.card_scehma import CreateCardSchema, CardCreditSchema, CardDebitSchema
 from app.services import card_service
 from app.repositories import card_repository
 from app.utils.encryption import decrypt_text
@@ -112,3 +112,76 @@ def reveal_card_details():
         "balance": card.balance_minor / 100
     }), 200
 
+
+
+@card_bp.post('/credit')
+@jwt_required()
+def credit_card():
+    user_uid = get_jwt_identity()
+    
+    schema = CardCreditSchema()
+
+    try:
+        data = schema.load(request.get_json() or {})
+    except ValidationError as err:
+        return jsonify({
+            "error": "validation error", 
+            "details": err.messages
+        }), 400
+
+    try:
+        card, tx = card_service.credit_card(
+            user_uid, 
+            data['amount_minor']
+        )
+        
+        return jsonify({
+            "message": "success funding card",
+            "card_balance": card.balance_minor / 100,
+            "amount_added": tx.source_amount_minor / 100
+        }), 200
+    
+    except AppError as e:
+        return jsonify({
+            "error": e.code, 
+            "message": str(e)
+        }), e.status_code
+
+
+@card_bp.post('/debit')
+@jwt_required()
+def debit_card():
+    user_uid = get_jwt_identity()
+    
+    schema = CardDebitSchema()
+    try:
+        data = schema.load(
+            request.get_json() or {}
+        )
+
+    except ValidationError as err:
+        return jsonify({
+            "error": "validation error", 
+            "details": err.messages
+        }), 400
+
+    try:
+        card, tx = card_service.debit_card(
+            user_uid = user_uid, 
+            amount_minor = data['amount_minor'],
+            raw_pin = data['pin']
+        )
+        
+        return jsonify({
+            "message": "payment succesful",
+            "card_balance": card.balance_minor / 100,
+            "amount_deducted": tx.source_amount_minor / 100
+        }), 200
+    
+    except AppError as e:
+        return jsonify({
+            "error": e.code, 
+            "message": str(e)
+        }), e.status_code
+
+    
