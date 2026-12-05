@@ -192,3 +192,50 @@ def debit_card(user_uid, amount_minor, raw_pin, idempotency_key):
 
 
 
+def delete_card(user_uid: str):
+
+    card = card_repository.get_card_by_user(user_uid)
+    if not card:
+        raise NotFoundError("you do not have a card to delete")
+
+    usd_account = account_repository.get_by_user_and_currency(user_uid, "USD")
+    if not usd_account:
+        raise NotFoundError("you must have a USD account to receive the card refund balance")
+
+    try:
+        
+        refund_amount = card.balance_minor
+        if refund_amount > 0:
+            
+            usd_account.balance_minor += refund_amount
+            card.balance_minor = 0
+
+            tx = Transaction(
+                owner_uid = user_uid,
+                type = "CARD_DELETION",
+                status = "COMPLETED",
+
+                to_account_uid = usd_account.uid,
+                source_amount_minor = refund_amount,
+
+                source_currency = "USD",
+                card_uid = card.uid,
+                description = "Card deletion: Refunded the remaining balance to USD wallet"
+            )
+            db.session.add(tx)
+
+        
+        # card_repository.delete_card(card)
+        card.is_active = False    # soft delete
+        
+        db.session.commit()
+
+        return refund_amount
+
+    except Exception:
+        db.session.rollback()
+        raise
+
+    
+
+    

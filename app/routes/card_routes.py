@@ -237,4 +237,27 @@ def debit_card():
             "message": str(e)
         }), e.status_code
 
+
+@card_bp.delete('/delete')
+@jwt_required()
+def delete_card():
+    user_uid = get_jwt_identity()
+    
+    try:
+        refund_amount = card_service.delete_card(user_uid)
+        
+        return jsonify({
+            "message": "success deleting card",
+            "refund": {
+                "amount": refund_amount / 100,
+                "currency": "USD",
+                "status": "sent to USD wallet"
+            }
+        }), 200
+
+    except AppError as e:
+        return jsonify({
+            "error": e.code, 
+            "message": str(e)
+        }), e.status_code
     
