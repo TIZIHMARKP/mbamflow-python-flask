@@ -12,5 +12,16 @@ class CreateCardSchema(Schema):
 
 class CardDebitSchema(Schema):
 
-    amount_minor = fields.Integer(required = True)
-    pin = fields.String(required = True)
+    amount_minor = fields.Integer(required = True, validate = validate.Range(min = 1))
+    pin = fields.String(
+        required = True,
+        validate = validate.Regexp(
+            r'^\d{4}$',
+            error = "PIN Incorrect"
+        )
+    )
+
+
+class CardCreditSchema(Schema):
+    amount_minor = fields.Integer(required = True, validate = validate.Range(min = 1))
+
