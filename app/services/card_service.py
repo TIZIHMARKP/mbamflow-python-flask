@@ -10,7 +10,7 @@ from app.utils.encryption import encrypt_text
 from app.errors import AppError, InsufficientFundsError, NotFoundError
 
 
-def create_card(user_uid, amount_minor):
+def create_card(user_uid, amount_minor, pin):
     
     if amount_minor < 1000:
         raise AppError("the minimum amount to fund card is $10.00")
@@ -40,7 +40,7 @@ def create_card(user_uid, amount_minor):
         raw_card_number = card_utils.generate_card_number()
         raw_cvv = card_utils.generate_cvv()
          
-        raw_pin = "1234"   # demo pin, incase not send in the request this acts as the default pin
+        # raw_pin = "1234"   # demo pin, 
         
         
         new_card = card_repository.create_card(
@@ -54,7 +54,7 @@ def create_card(user_uid, amount_minor):
             encrypted_card_number = encrypt_text(raw_card_number),
             encrypted_cvv = encrypt_text(raw_cvv),
 
-            pin_hash = hash_string(raw_pin),
+            pin_hash = hash_string(pin),
 
             balance_minor = amount_minor,
             expires_at = card_utils.generate_expiry_date()
@@ -71,7 +71,7 @@ def create_card(user_uid, amount_minor):
             from_account_uid = usd_account.uid,
             source_amount_minor = amount_minor,
             source_currency = "USD",
-            
+
             card_uid = new_card.uid,
             description = "initial card funding"
         )

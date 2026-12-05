@@ -1,7 +1,9 @@
 
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
+from marshmallow import ValidationError
 
+from app.schemas.card_scehma import CreateCardSchema
 from app.services import card_service
 from app.repositories import card_repository
 from app.utils.encryption import decrypt_text
@@ -14,7 +16,7 @@ card_bp = Blueprint("card", __name__, url_prefix = '/api/v1/card')
 def create_card():
     user_uid = get_jwt_identity()
     
-    amount_str = request.args.get('amount')
+    amount_str = request.args.get('amount')  # amount from url
     if not amount_str:
         return jsonify({
             "error": "bad_request", 
@@ -31,8 +33,22 @@ def create_card():
             "message": "amount must be a valid number"
         }), 400
 
+    schema = CreateCardSchema()
     try:
-        card, raw_card_number, raw_cvv = card_service.create_card(user_uid, amount_minor)
+        data = schema.load(request.get_json() or {})
+    except ValidationError as err:
+        return jsonify({
+            "error": "validation error", 
+            "details": err.messages
+        }), 422
+    
+    try:
+        
+        card, raw_card_number, raw_cvv = card_service.create_card(
+            user_uid = user_uid, 
+            amount_minor = amount_minor,
+            pin = data['pin']
+        )  # passx the pin to the service
         
         return jsonify({
             "message": "Success creating card",
@@ -42,7 +58,7 @@ def create_card():
                 "expiry": card.expires_at.strftime("%m/%y"),
                 "last4": card.last4,
                 "balance": card.balance_minor / 100,
-                # "note": ""
+                "note": "Please save your card details and never share your PIN with anyone"
             }
         }), 201
 
