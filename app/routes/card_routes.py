@@ -5,7 +5,7 @@ from marshmallow import ValidationError
 
 from app.schemas.card_scehma import CreateCardSchema, CardCreditSchema, CardDebitSchema
 from app.services import card_service
-from app.repositories import card_repository
+from app.repositories import card_repository, account_repository
 from app.utils.encryption import decrypt_text
 from app.errors import AppError
 
@@ -142,11 +142,30 @@ def credit_card():
             data['amount_minor'],
             idempotency_key = idempotency_key
         )
+
+        usd_account = account_repository.get_by_user_and_currency(user_uid, "USD")   # fetchx the user updated USD balance
         
         return jsonify({
             "message": "success funding card",
-            "card_balance": card.balance_minor / 100,
-            "amount_added": tx.source_amount_minor / 100
+            "receipt": {
+                "transaction_id": tx.uid,
+                "type": tx.type,
+                "status": tx.status,
+                "created_at": tx.created_at.isoformat() if tx.created_at else None,
+
+                "card": {
+                    "last4": card.last4,
+                    "card_holder": card.card_holder,
+                    "new_balance": card.balance_minor / 100
+                },
+
+                "source_wallet": {
+                    "amount": tx.source_amount_minor / 100,
+                    "currency": tx.source_currency,
+                    "new_balance": usd_account.balance_minor / 100
+                }
+            },
+
         }), 200
     
     except AppError as e:
@@ -187,11 +206,29 @@ def debit_card():
             raw_pin = data['pin'],
             idempotency_key = idempotency_key
         )
+
+        usd_account = account_repository.get_by_user_and_currency(user_uid, "USD")
         
         return jsonify({
             "message": "payment succesful",
-            "card_balance": card.balance_minor / 100,
-            "amount_deducted": tx.source_amount_minor / 100
+            "receipt": {
+                "transaction_id": tx.uid,
+                "type": tx.type,
+                "status": tx.status,
+                "created_at": tx.created_at.isoformat() if tx.created_at else None,
+
+                "card": {
+                    "last4": card.last4,
+                    "card_holder": card.card_holder,
+                    "new_balance": card.balance_minor / 100
+                },
+
+                "settled_to_wallet": {
+                    "amount": tx.source_amount_minor / 100,
+                    "currency": tx.source_currency,
+                    "new_balance": usd_account.balance_minor / 100
+                }
+            },
         }), 200
     
     except AppError as e:
