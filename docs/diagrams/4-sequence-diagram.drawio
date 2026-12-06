@@ -1,0 +1,13 @@
+<mxfile host="65bd71144e">
+    <diagram id="zG9jWUeVes8js3tTYtz8" name="Page-1">
+        <mxGraphModel dx="672" dy="488" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="bDj3B6zVtf2k6laDYQ9L-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;b&gt;&lt;font style=&quot;font-size: 24px;&quot;&gt;Coming Soon&lt;/font&gt;&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="90" width="200" x="210" y="200" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
