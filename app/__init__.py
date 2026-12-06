@@ -9,6 +9,7 @@ from app.routes.account_routes import accounts_bp
 from app.routes.transfer_routes import transfers_bp
 from app.routes.conversion_routes import convert_bp
 from app.routes.card_routes import card_bp
+from app.routes.transaction_routes import transactions_bp
 
 def create_app(env_name: str='development') -> Flask:
     app = Flask(__name__)
@@ -26,6 +27,7 @@ def create_app(env_name: str='development') -> Flask:
     app.register_blueprint(transfers_bp)
     app.register_blueprint(convert_bp)
     app.register_blueprint(card_bp)
+    app.register_blueprint(transactions_bp)
 
     from app import models
 
