@@ -2,5 +2,6 @@
 .venv/
 __pycache__/
 .vscode
+Notes.txt
 
 migrations
