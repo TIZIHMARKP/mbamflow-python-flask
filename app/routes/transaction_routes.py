@@ -1,5 +1,5 @@
 
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from app.services import transaction_service
@@ -29,6 +29,25 @@ def transaction_format(tx):
         "card_uid": tx.card_uid
     }
 
+def paginate_data(pagination_obj):
+
+    formatted_transactions = []
+    for tx in pagination_obj.items:
+        formatted_transactions.append(transaction_format(tx))
+
+    transaction_data = {
+        "total_records": pagination_obj.total,
+        "total_pages": pagination_obj.pages,
+        "current_page": pagination_obj.page,
+        "page_size": pagination_obj.per_page,
+        "has_next": pagination_obj.has_next,
+        "has_prev": pagination_obj.has_prev
+    }
+
+    return {
+        "transactions": formatted_transactions,
+        "transactions_metadata": transaction_data
+    }
 
 
 @transactions_bp.get('/')
@@ -37,15 +56,22 @@ def get_user_transactions():
 
     user_uid = get_jwt_identity()
 
-    try:
-        transactions = transaction_service.get_user_history(user_uid)
+    page = request.args.get('page', default = 0, type = int)
+    size = request.args.get('size', default = 10, type = int)
 
-        formatted_transactions = []
-        for tx in transactions:
-            formatted_transactions.append(transaction_format(tx))
+    try:
+        # transactions = transaction_service.get_user_history(user_uid)
+        pagination = transaction_service.get_user_history(user_uid, page, size)
+
+        # formatted_transactions = []
+        # for tx in transactions:
+        #     formatted_transactions.append(transaction_format(tx))
+
+        response_data = paginate_data(pagination)
 
         return jsonify(
-            formatted_transactions
+            # formatted_transactions
+            response_data
         ), 200
     except AppError as e:
 
