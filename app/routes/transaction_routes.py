@@ -86,16 +86,24 @@ def get_user_transactions():
 def get_account_transactions(account_uid):
 
     user_uid = get_jwt_identity()
+
+    page = request.args.get('page', default = 0, type = int)
+    size = request.args.get('size', default = 10, type = int)
+
     try:
 
-        transactions = transaction_service.get_account_history(user_uid, account_uid)
+        # transactions = transaction_service.get_account_history(user_uid, account_uid)
+        pagination = transaction_service.get_account_history(user_uid, account_uid, page, size)
 
-        formatted_transactions = []
-        for tx in transactions:
-            formatted_transactions.append(transaction_format(tx))
+
+        # formatted_transactions = []
+        # for tx in transactions:
+        #     formatted_transactions.append(transaction_format(tx))
+        response_data = paginate_data(pagination)
 
         return jsonify(
-            formatted_transactions
+            # formatted_transactions
+            response_data
         ), 200
     except AppError as e:
 
@@ -111,15 +119,23 @@ def get_card_transactions(card_uid):
 
     user_uid = get_jwt_identity()
 
-    try:
-        transactions = transaction_service.get_card_history(user_uid, card_uid)
+    page = request.args.get('page', default = 0, type = int)
+    size = request.args.get('size', default = 10, type = int)
 
-        formatted_transactions = []
-        for tx in transactions:
-            formatted_transactions.append(transaction_format(tx))
+    try:
+        # transactions = transaction_service.get_card_history(user_uid, card_uid)
+
+        pagination = transaction_service.get_card_history(user_uid, card_uid, page, size)
+
+        # formatted_transactions = []
+        # for tx in transactions:
+        #     formatted_transactions.append(transaction_format(tx))
+
+        response_data = paginate_data(pagination)
 
         return jsonify(
-            formatted_transactions
+            # formatted_transactions
+            response_data
         ), 200
     except AppError as e:
 
