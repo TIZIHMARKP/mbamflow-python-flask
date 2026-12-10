@@ -2,7 +2,7 @@
 # MbamFlow Backend
 
 
-MbamFlow is a fintech backend I built to understand how money actually moves behind the scenes. I already built a similar system using Spring Boot and React, but I rebuilt it in Python using Flask to challenge myself. The name is inspired by Mbam, a word used in some Grassfields dialects in the NW Grassfields of Cameroon to refer to money, combined with Flow & money that movves fast, safely and without stress between different currencies across the world
+MbamFlow is a fintech backend I built to understand how money actually moves behind the scenes. I already built a similar system using Spring Boot and React during my Academic internship but I rebuilt it in Python using Flask to challenge myself. The name is inspired by Mbam, a word used in some Grassfields dialects in the NW Grassfields of Cameroon to refer to money, combined with Flow & money that movves fast, safely and without stress between different currencies across the world
 
 I researched how real banks handle money and tried my best to apply those same principles while building this project as I was learning, while also focusing on security, proper auditing, and ensuring that money is never lost or created out of nowhere
 
