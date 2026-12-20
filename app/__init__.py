@@ -1,5 +1,6 @@
 
 from flask import Flask, jsonify
+from flask_cors import CORS
 
 from app.config import config_by_name
 from app.extensions import db, migrate, jwt
@@ -14,6 +15,8 @@ from app.routes.transaction_routes import transactions_bp
 def create_app(env_name: str='development') -> Flask:
     app = Flask(__name__)
     app.config.from_object(config_by_name[env_name])
+
+    CORS(app, origins = app.config['FRONTEND_URLS'], supports_credentials = False)
 
     db.init_app(app)
     migrate.init_app(app, db)

@@ -9,7 +9,9 @@ load_dotenv()
 class BaseConfig:
     SECRET_KEY = os.getenv("SECRET_KEY")
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
-    JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes = 180) # 3 hours
+    JWT_ACCESS_TOKEN_EXPIRES = timedelta(
+        hours = int(os.getenv("JWT_EXPIRES_HOURS", "24"))
+    ) # for development, after development i would change it back to 10 minutes for money security sake
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
@@ -22,6 +24,8 @@ class BaseConfig:
     SUPPORTED_CURRENCIES = ["USD", "EUR", "GBP", "XAF", "NGN", "INR",]
 
     CARD_ENCRYPTION_KEY = os.getenv("CARD_ENCRYPTION_KEY", "")
+
+    FRONTEND_URLS = os.getenv("FRONTEND_URLS", "http://localhost:3000").split(",")
 
     if not SQLALCHEMY_DATABASE_URI:
         raise RuntimeError(
