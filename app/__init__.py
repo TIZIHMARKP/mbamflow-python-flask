@@ -3,7 +3,7 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 
 from app.config import config_by_name
-from app.extensions import db, migrate, jwt
+from app.extensions import db, migrate, jwt, limiter
 
 from app.routes.auth_routes import auth_bp
 from app.routes.account_routes import accounts_bp
@@ -21,6 +21,14 @@ def create_app(env_name: str='development') -> Flask:
     db.init_app(app)
     migrate.init_app(app, db)
     jwt.init_app(app)
+    limiter.init_app(app)
+
+    @app.errorhandler(429)
+    def ratelimit_handler(e):
+        return jsonify({
+            "error": "rate_limit_exceeded",
+            "message": "Too many requests, Please try again later"
+        }), 429
 
     # blueprints reg
     from app.routes.health_routes import health_bp

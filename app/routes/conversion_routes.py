@@ -8,6 +8,7 @@ from app.services import conversion_service
 from app.clients.exchange_rate_client import fx_client
 from app.models.account import Account
 from app.errors import AppError
+from app.extensions import limiter
 
 
 convert_bp = Blueprint("convert", __name__, url_prefix = '/api/v1/accounts')
@@ -31,6 +32,7 @@ def get_exchange_rates():
 # currency convert endpoint
 @convert_bp.post('/convert')
 @jwt_required()
+@limiter.limit('5 per minute')
 def convert_currency():
 
     user_uid = get_jwt_identity()

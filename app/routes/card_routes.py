@@ -8,6 +8,7 @@ from app.services import card_service
 from app.repositories import card_repository, account_repository
 from app.utils.encryption import decrypt_text
 from app.errors import AppError
+from app.extensions import limiter
 
 card_bp = Blueprint("card", __name__, url_prefix = '/api/v1/card')
 
@@ -177,6 +178,7 @@ def credit_card():
 
 @card_bp.post('/debit')
 @jwt_required()
+@limiter.limit('3 per minute')    # limiting pin verification sensitive info
 def debit_card():
     user_uid = get_jwt_identity()
 

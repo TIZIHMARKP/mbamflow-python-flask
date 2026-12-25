@@ -5,10 +5,12 @@ from marshmallow import ValidationError
 from app.schemas.auth_schema import RegisterSchema, LoginSchema
 from app.services import auth_service
 from app.errors import AppError
+from app.extensions import limiter
 
 auth_bp = Blueprint('auth', __name__, url_prefix = '/api/v1/auth')
 
 @auth_bp.post('/register')
+@limiter.limit('3 per minute')
 def register():
 
     json_data = request.get_json() or {}
@@ -45,6 +47,7 @@ def register():
         }), e.status_code
 
 @auth_bp.post('/login')
+@limiter.limit("3 per minute")   # for demo, in production i will use "3 per 15 minutes" or "5 per hour" or "3 per hour" to prevent brute-force attacks
 def login():
     json_data = request.get_json() or {}
 

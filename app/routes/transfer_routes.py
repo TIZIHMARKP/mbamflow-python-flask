@@ -7,11 +7,13 @@ from app.schemas.transfer_schema import TransferRequestSchema
 from app.services import transfer_service
 from app.models.account import Account
 from app.errors import AppError
+from app.extensions import limiter
 
 transfers_bp = Blueprint("transfers", __name__, url_prefix = '/api/v1/transfers')
 
 @transfers_bp.post('/')
 @jwt_required()
+@limiter.limit('5 per minute')
 def create_transfer():
 
     user_uid = get_jwt_identity()
