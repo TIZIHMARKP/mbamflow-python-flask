@@ -4,6 +4,7 @@ from flask_cors import CORS
 
 from app.config import config_by_name
 from app.extensions import db, migrate, jwt, limiter
+from app.utils.token_blocklist import is_token_revoked
 
 from app.routes.auth_routes import auth_bp
 from app.routes.account_routes import accounts_bp
@@ -22,6 +23,10 @@ def create_app(env_name: str='development') -> Flask:
     migrate.init_app(app, db)
     jwt.init_app(app)
     limiter.init_app(app)
+
+    @jwt.token_in_blocklist_loader
+    def check_if_token_revoked(jwt_header, jwt_payload):
+        return is_token_revoked(jwt_payload['jti'])
 
     @app.errorhandler(429)
     def ratelimit_handler(e):

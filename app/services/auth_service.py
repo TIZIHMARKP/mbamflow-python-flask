@@ -3,6 +3,8 @@ from app.repositories import user_repository
 from app.utils.security import hash_password, check_password, generate_tag
 from app.errors import AppError, ConflictError
 from app.extensions import db
+from app.utils.token_blocklist import revoke_token
+
 from flask_jwt_extended import create_access_token
 
 def register_user(data: dict):
@@ -45,4 +47,6 @@ def login_user(email: str, password: str):
     return user, access_token
 
 
-
+def logout_user(jti):
+    revoke_token(jti)
+    return True

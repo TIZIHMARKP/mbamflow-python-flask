@@ -1,6 +1,7 @@
 
 from flask import Blueprint, request, jsonify
 from marshmallow import ValidationError
+from flask_jwt_extended import get_jwt, jwt_required
 
 from app.schemas.auth_schema import RegisterSchema, LoginSchema
 from app.services import auth_service
@@ -74,7 +75,17 @@ def login():
             "message": str(e)
         }), e.status_code
 
+
+@auth_bp.post('/logout')
+@jwt_required()
+def logout():
+    jti = get_jwt()['jti']
+    auth_service.logout_user(jti)
+    return jsonify({
+        "message": "successfully logged out"
+    }), 200
+
+
 # === TODO =======
-#  Logout
-# Email verification
+# Email verification during registration and login
 
